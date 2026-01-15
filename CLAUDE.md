@@ -2,11 +2,11 @@
 
 ## Goal
 
-A Python CLI tool
+A CLI tool that saves clipboard images to numbered PNG files.
 
 ## What is paste-image-to-file-tool?
 
-`paste-image-to-file-tool` is a command-line utility built with modern Python tooling and best practices.
+`paste-image-to-file-tool` watches the clipboard for images and saves them with incremental filenames (`1.png`, `2.png`, ...) in the current directory. It supports auto mode (polls clipboard) and manual mode (press Enter to save).
 
 ## Technical Requirements
 
@@ -19,6 +19,7 @@ A Python CLI tool
 ### Dependencies
 
 - `typer` - CLI framework (built on Click with type hints)
+- `pillow` - Image handling and clipboard access
 
 ### Optional Dependencies
 
@@ -43,13 +44,38 @@ paste-image-to-file-tool [OPTIONS]
 
 ### Options
 
-- `-v, --verbose` - Enable verbose output (count flag: -v, -vv, -vvv)
-  - `-v` (count=1): INFO level logging
-  - `-vv` (count=2): DEBUG level logging
-  - `-vvv` (count=3+): TRACE level (includes library internals)
-- `--telemetry` - Enable OpenTelemetry observability (or set OTEL_ENABLED=true)
-- `--help` / `-h` - Show help message
-- `--version` - Show version
+| Option | Description |
+|--------|-------------|
+| `-a, --auto` | Auto mode: poll clipboard, save on change (default) |
+| `-m, --manual` | Manual mode: press Enter to save clipboard image |
+| `-v, --verbose` | Increase verbosity: `-v`=INFO, `-vv`=DEBUG, `-vvv`=TRACE |
+| `--telemetry` | Enable OpenTelemetry tracing (env: `OTEL_ENABLED=true`) |
+| `--version` | Show version and exit |
+| `--help` | Show help message |
+
+### Examples
+
+```bash
+# Auto mode (default) - polls clipboard every 0.5s
+paste-image-to-file-tool
+
+# Manual mode - press Enter to save
+paste-image-to-file-tool -m
+
+# With verbose logging
+paste-image-to-file-tool -v
+paste-image-to-file-tool -vv
+```
+
+### Output
+
+```
+waiting for paste (auto mode, Ctrl+C to stop)
+writing 1.png
+waiting for paste
+writing 2.png
+...
+```
 
 ## Project Structure
 
@@ -57,7 +83,8 @@ paste-image-to-file-tool [OPTIONS]
 paste-image-to-file-tool/
 ├── paste_image_to_file_tool/
 │   ├── __init__.py
-│   ├── cli.py            # Typer CLI entry point (app with subcommands)
+│   ├── cli.py            # Typer CLI entry point
+│   ├── clipboard.py      # Clipboard watcher (auto/manual modes)
 │   ├── completion.py     # Shell completion command
 │   ├── logging_config.py # Multi-level verbosity logging + file logging
 │   ├── telemetry/        # OpenTelemetry observability

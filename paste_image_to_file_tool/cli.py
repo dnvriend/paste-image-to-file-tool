@@ -1,18 +1,18 @@
 """CLI entry point for paste-image-to-file-tool.
 
-Note: This code was generated with assistance from AI coding tools
-and has been reviewed and tested by a human.
+Watches clipboard for images and saves them with incremental filenames.
 """
 
 import atexit
+from pathlib import Path
 from typing import Annotated
 
 import typer
 
+from paste_image_to_file_tool.clipboard import run_auto_mode, run_manual_mode
 from paste_image_to_file_tool.completion import completion_app
 from paste_image_to_file_tool.logging_config import get_logger, setup_logging
 from paste_image_to_file_tool.telemetry import TelemetryConfig, TelemetryService, traced
-from paste_image_to_file_tool.utils import get_greeting
 
 logger = get_logger(__name__)
 
@@ -31,16 +31,16 @@ def _shutdown_telemetry() -> None:
     TelemetryService.get_instance().shutdown()
 
 
-@traced("main")
-def _run_main_command(verbose: int) -> None:
-    """Execute main command logic with tracing."""
-    logger.info("paste-image-to-file-tool started")
-    logger.debug("Running with verbose level: %d", verbose)
+@traced("paste_watcher")
+def _run_paste_watcher(auto: bool, manual: bool) -> None:
+    """Run the paste watcher in specified mode."""
+    directory = Path.cwd()
+    logger.info("Starting paste watcher in %s", directory)
 
-    greeting = get_greeting()
-    typer.echo(greeting)
-
-    logger.info("paste-image-to-file-tool completed")
+    if manual:
+        run_manual_mode(directory)
+    else:
+        run_auto_mode(directory)
 
 
 @app.callback(invoke_without_command=True)
@@ -52,7 +52,7 @@ def main(
             "--verbose",
             "-v",
             count=True,
-            help="Enable verbose output (use -v for INFO, -vv for DEBUG, -vvv for TRACE)",
+            help="Increase verbosity: -v=INFO, -vv=DEBUG, -vvv=TRACE.",
         ),
     ] = 0,
     version: Annotated[
@@ -69,11 +69,44 @@ def main(
         typer.Option(
             "--telemetry",
             envvar="OTEL_ENABLED",
-            help="Enable OpenTelemetry observability.",
+            help="Enable OpenTelemetry tracing. Env: OTEL_ENABLED=true.",
+        ),
+    ] = False,
+    auto: Annotated[
+        bool,
+        typer.Option(
+            "--auto",
+            "-a",
+            help="Auto mode: poll clipboard, save on change. [default]",
+        ),
+    ] = False,
+    manual: Annotated[
+        bool,
+        typer.Option(
+            "--manual",
+            "-m",
+            help="Manual mode: press Enter to save clipboard image.",
         ),
     ] = False,
 ) -> None:
-    """A Python CLI tool"""
+    """Save clipboard images to numbered PNG files (1.png, 2.png, ...).
+
+    Watches the clipboard for images and saves them with incremental filenames
+    in the current directory. Continues from next available number if files exist.
+
+    Examples:
+        paste-image-to-file-tool          # Auto mode (default), polls clipboard
+        paste-image-to-file-tool -m       # Manual mode, press Enter to save
+        paste-image-to-file-tool -v       # Auto mode with INFO logging
+        paste-image-to-file-tool -vv      # Auto mode with DEBUG logging
+
+    Output:
+        waiting for paste
+        writing 1.png
+        waiting for paste
+        writing 2.png
+        ...
+    """
     setup_logging(verbose)
 
     # Initialize telemetry
@@ -83,7 +116,10 @@ def main(
     atexit.register(_shutdown_telemetry)
 
     if ctx.invoked_subcommand is None:
-        _run_main_command(verbose)
+        # Default to auto mode if neither specified
+        if not auto and not manual:
+            auto = True
+        _run_paste_watcher(auto, manual)
 
 
 app.add_typer(completion_app, name="completion")

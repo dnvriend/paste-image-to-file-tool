@@ -37,8 +37,9 @@ def generate_completion(
     eval "$(paste-image-to-file-tool completion generate zsh)"
 
     \b
-    # Fish (add to ~/.config/fish/completions/paste-image-to-file-tool.fish):
-    paste-image-to-file-tool completion generate fish > ~/.config/fish/completions/paste-image-to-file-tool.fish
+    # Fish (add to ~/.config/fish/completions/):
+    paste-image-to-file-tool completion generate fish > \\
+        ~/.config/fish/completions/paste-image-to-file-tool.fish
 
     \b
     File-based Installation (Recommended for better performance):
@@ -56,7 +57,8 @@ def generate_completion(
     \b
     # Fish (automatic loading)
     mkdir -p ~/.config/fish/completions
-    paste-image-to-file-tool completion generate fish > ~/.config/fish/completions/paste-image-to-file-tool.fish
+    paste-image-to-file-tool completion generate fish > \\
+        ~/.config/fish/completions/paste-image-to-file-tool.fish
 
     \b
     Supported Shells:

@@ -1,68 +1,37 @@
 ---
 name: skill-paste-image-to-file-tool
-description: A Python CLI tool
+description: Save clipboard images to numbered PNGs
 ---
 
-<!--
-⚠️ AGENT INSTRUCTIONS: This is a skeleton SKILL.md template
-When details about this CLI tool become clearer, update this file with:
-
-1. **When to use section**: Add 3-5 specific use cases (bullet points)
-2. **Purpose section**: Expand the tool's purpose and capabilities
-3. **When to Use This Skill**: Add specific scenarios and anti-patterns
-4. **Installation**: Keep the standard installation instructions
-5. **Quick Start**: Add 2-3 practical quick start examples
-6. **Core Commands**: Add detailed documentation for each CLI command in collapsible sections
-7. **Advanced Features**: Document advanced features like verbosity, shell completion, pipelines
-8. **Troubleshooting**: Add common issues and solutions
-9. **Best Practices**: Add 3-5 best practices for using the tool
-10. **Resources**: Update with actual GitHub URL and documentation links
-
-CRITICAL REQUIREMENTS:
-- Keep description in frontmatter ≤ 50 characters (hard limit)
-- Use progressive disclosure with <details> tags
-- Include comprehensive examples in each section
-- Provide troubleshooting guidance
-- Keep always-visible content minimal (overview only)
-- Put detailed info in expandable sections
-- Use emojis for section summaries (📖 Core, ⚙️ Advanced, 🔧 Troubleshooting)
--->
-
 # When to use
-<!-- TODO: Add specific use cases when CLI functionality is known -->
-- When you need to use paste-image-to-file-tool CLI tool
-- When you need comprehensive guidance on CLI commands
-- When you need examples and troubleshooting
+
+- When saving multiple screenshots to files quickly
+- When capturing clipboard images with incremental naming
+- When batch-saving images from clipboard
 
 # paste-image-to-file-tool Skill
 
 ## Purpose
 
-<!-- TODO: Expand with specific tool capabilities -->
-This skill provides access to the `paste-image-to-file-tool` CLI tool. A Python CLI tool.
+This skill provides access to the `paste-image-to-file-tool` CLI tool that watches the clipboard for images and saves them as numbered PNG files (`1.png`, `2.png`, ...) in the current directory.
 
 ## When to Use This Skill
 
 **Use this skill when:**
-<!-- TODO: Add specific scenarios, e.g., -->
-- You need to understand how to use paste-image-to-file-tool
-- You need comprehensive examples and patterns
-- You need troubleshooting guidance
+- Saving screenshots or clipboard images to files
+- Batch capturing images with auto-incrementing filenames
+- Need to save multiple images quickly without naming each one
 
 **Do NOT use this skill for:**
-<!-- TODO: Add anti-patterns, e.g., -->
-- Tasks unrelated to paste-image-to-file-tool
-- Quick syntax lookups (use slash commands instead)
+- Image editing or manipulation
+- Converting image formats
+- Working with existing image files
 
 ## CLI Tool: paste-image-to-file-tool
-
-<!-- TODO: Add tool overview -->
-The `paste-image-to-file-tool` is a command-line interface tool that A Python CLI tool.
 
 ### Installation
 
 ```bash
-# Clone and install
 git clone https://github.com/dnvriend/paste-image-to-file-tool.git
 cd paste-image-to-file-tool
 uv tool install .
@@ -72,16 +41,19 @@ uv tool install .
 
 - Python 3.14+
 - [uv](https://github.com/astral-sh/uv) package manager
+- macOS (uses clipboard access)
 
 ### Quick Start
 
-<!-- TODO: Add 2-3 practical quick start examples when commands are known -->
 ```bash
-# Example 1: Basic usage
-paste-image-to-file-tool --help
+# Auto mode (default) - polls clipboard, saves new images
+paste-image-to-file-tool
 
-# Example 2: Show version
-paste-image-to-file-tool --version
+# Manual mode - press Enter to save current clipboard
+paste-image-to-file-tool -m
+
+# With verbose logging
+paste-image-to-file-tool -v
 ```
 
 ## Progressive Disclosure
@@ -89,126 +61,121 @@ paste-image-to-file-tool --version
 <details>
 <summary><strong>📖 Core Commands (Click to expand)</strong></summary>
 
-<!-- TODO: Add detailed command documentation for each CLI command -->
-<!-- Template for each command:
+### Main Command - Save Clipboard Images
 
-### command-name - Brief Description
-
-Detailed explanation of what this command does.
+Watches clipboard for images and saves them with incremental filenames.
 
 **Usage:**
 ```bash
-paste-image-to-file-tool command-name ARGUMENT [OPTIONS]
+paste-image-to-file-tool [OPTIONS]
 ```
 
-**Arguments:**
-- `ARGUMENT`: Description of argument
-- `--option VALUE` / `-o VALUE`: Description of option
-- `-v/-vv/-vvv`: Verbosity (INFO/DEBUG/TRACE)
+**Options:**
+
+| Option | Description |
+|--------|-------------|
+| `-a, --auto` | Auto mode: poll clipboard, save on change (default) |
+| `-m, --manual` | Manual mode: press Enter to save clipboard image |
+| `-v, --verbose` | Increase verbosity: `-v`=INFO, `-vv`=DEBUG, `-vvv`=TRACE |
+| `--telemetry` | Enable OpenTelemetry tracing |
+| `--version` | Show version and exit |
+| `--help` | Show help message |
 
 **Examples:**
 ```bash
-# Example 1: Basic usage
-paste-image-to-file-tool command-name "example"
+# Auto mode - polls clipboard every 0.5s
+cd ~/screenshots
+paste-image-to-file-tool
+# Output:
+# waiting for paste (auto mode, Ctrl+C to stop)
+# writing 1.png
+# waiting for paste
+# writing 2.png
 
-# Example 2: With options
-paste-image-to-file-tool command-name "example" --option value
+# Manual mode - press Enter to capture
+paste-image-to-file-tool -m
+# Output:
+# waiting for paste (manual mode, press Enter to save, Ctrl+C to stop)
+# <Enter>
+# writing 1.png
+# waiting for paste
 
-# Example 3: Pipeline usage
-paste-image-to-file-tool command-name "example" --json | jq '.'
+# With verbose logging
+paste-image-to-file-tool -vv
 ```
 
-**Output:**
-Description of what this command returns.
+**Behavior:**
+- Saves images in current directory
+- Continues from next available number if files exist (e.g., if `1.png` exists, starts at `2.png`)
+- Auto mode detects clipboard changes via image hash comparison
+- Press Ctrl+C to stop
 
 ---
 
-Repeat for each command...
--->
+### completion - Shell Completion
 
-### help - Show Help Information
-
-Display help information for CLI commands.
+Generate shell completion scripts for bash, zsh, or fish.
 
 **Usage:**
 ```bash
-paste-image-to-file-tool --help
-paste-image-to-file-tool COMMAND --help
+paste-image-to-file-tool completion generate SHELL
 ```
 
 **Examples:**
 ```bash
-# General help
-paste-image-to-file-tool --help
+# Generate for bash
+eval "$(paste-image-to-file-tool completion generate bash)"
 
-# Command help
-paste-image-to-file-tool command --help
+# Generate for zsh
+eval "$(paste-image-to-file-tool completion generate zsh)"
 
-# Version info
-paste-image-to-file-tool --version
+# Generate for fish
+paste-image-to-file-tool completion generate fish > \
+    ~/.config/fish/completions/paste-image-to-file-tool.fish
 ```
 
 </details>
 
 <details>
-<summary><strong>⚙️  Advanced Features (Click to expand)</strong></summary>
-
-<!-- TODO: Add advanced features documentation -->
+<summary><strong>⚙️ Advanced Features (Click to expand)</strong></summary>
 
 ### Multi-Level Verbosity Logging
 
 Control logging detail with progressive verbosity levels. All logs output to stderr.
 
-**Logging Levels:**
-
-| Flag | Level | Output | Use Case |
-|------|-------|--------|----------|
-| (none) | WARNING | Errors and warnings only | Production, quiet mode |
-| `-v` | INFO | + High-level operations | Normal debugging |
-| `-vv` | DEBUG | + Detailed info, full tracebacks | Development, troubleshooting |
-| `-vvv` | TRACE | + Library internals | Deep debugging |
+| Flag | Level | Output |
+|------|-------|--------|
+| (none) | WARNING | Errors and warnings only |
+| `-v` | INFO | + High-level operations |
+| `-vv` | DEBUG | + Detailed info, image hashes |
+| `-vvv` | TRACE | + Library internals |
 
 **Examples:**
 ```bash
-# INFO level - see operations
-paste-image-to-file-tool command -v
+# INFO - see operations
+paste-image-to-file-tool -v
+# [INFO] Starting paste watcher in /Users/you/screenshots
 
-# DEBUG level - see detailed info
-paste-image-to-file-tool command -vv
-
-# TRACE level - see all internals
-paste-image-to-file-tool command -vvv
+# DEBUG - see detailed info
+paste-image-to-file-tool -vv
+# [INFO] Starting paste watcher in /Users/you/screenshots
+# [DEBUG] Initial clipboard has image, hash: abc123
+# [DEBUG] Saved image to /Users/you/screenshots/1.png
 ```
 
 ---
 
-### Shell Completion
+### OpenTelemetry Observability
 
-Native shell completion for bash, zsh, and fish.
+Enable tracing for observability.
 
-**Installation:**
 ```bash
-# Bash (add to ~/.bashrc)
-eval "$(paste-image-to-file-tool completion bash)"
+# Via CLI flag
+paste-image-to-file-tool --telemetry
 
-# Zsh (add to ~/.zshrc)
-eval "$(paste-image-to-file-tool completion zsh)"
-
-# Fish (save to completions)
-paste-image-to-file-tool completion fish > ~/.config/fish/completions/paste-image-to-file-tool.fish
-```
-
----
-
-### Pipeline Composition
-
-<!-- TODO: Add pipeline examples when commands support --json and --stdin -->
-Compose commands with Unix pipes for powerful workflows.
-
-**Examples:**
-```bash
-# Example pipeline workflows will be added when CLI commands are implemented
-paste-image-to-file-tool command --json | jq '.'
+# Via environment variable
+export OTEL_ENABLED=true
+paste-image-to-file-tool
 ```
 
 </details>
@@ -228,54 +195,36 @@ cd paste-image-to-file-tool
 uv tool install . --reinstall
 ```
 
-<!-- TODO: Add command-specific troubleshooting when functionality is known -->
+**Issue: No image in clipboard**
+- Ensure you've copied an image (screenshot or Cmd+C on image)
+- Text in clipboard is ignored
+- Try `-vv` flag to see debug info
 
-**Issue: General errors**
-- Try with verbose flag: `-vv` to see detailed error information
-- Check that all prerequisites are installed
-- Ensure you're using Python 3.14+
+**Issue: Files not saving**
+- Check write permissions in current directory
+- Try with `-vv` to see detailed errors
+- Ensure you're in the directory where you want files saved
 
 ### Getting Help
 
 ```bash
-# Show help
 paste-image-to-file-tool --help
-
-# Command-specific help
-paste-image-to-file-tool COMMAND --help
 ```
 
 </details>
 
 ## Exit Codes
 
-- `0`: Success
-- `1`: Client error (invalid arguments, validation failed)
-- `2`: Server error (API error, network issue)
-- `3`: Network error (connection failed, timeout)
-
-## Output Formats
-
-<!-- TODO: Update with actual output formats when commands are implemented -->
-
-**Default Output:**
-- Human-readable formatted output
-- Varies by command
-
-**JSON Output (`--json` flag):**
-- Machine-readable structured data
-- Perfect for pipelines and processing
-- Available on commands that support structured output
+- `0`: Success (stopped with Ctrl+C)
+- `1`: Error (permission denied, invalid options)
 
 ## Best Practices
 
-<!-- TODO: Add command-specific best practices -->
-1. **Use verbosity progressively**: Start with `-v`, increase to `-vv`/`-vvv` only if needed
-2. **Check help first**: Use `--help` to understand command options
-3. **Leverage shell completion**: Install completion for better CLI experience
+1. **Use auto mode for rapid capture**: Just copy screenshots, they save automatically
+2. **Use manual mode for selective capture**: Control exactly when to save
+3. **Check existing files first**: Tool continues numbering from next available
+4. **Use verbose mode for debugging**: `-vv` shows clipboard state
 
 ## Resources
 
 - **GitHub**: https://github.com/dnvriend/paste-image-to-file-tool
-- **Python Package Index**: https://pypi.org/project/paste-image-to-file-tool/
-- **Documentation**: <!-- TODO: Add documentation URL if available -->
