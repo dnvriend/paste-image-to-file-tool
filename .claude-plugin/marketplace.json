@@ -1,0 +1,19 @@
+{
+    "name": "paste-image-to-file-tool",
+    "owner": {
+        "name": "Dennis Vriend",
+        "email": "dvriend@ilionx.com",
+        "url": "https://github.com/dnvriend"
+    },
+    "metadata": {
+        "description": "Marketplace for paste-image-to-file-tool CLI plugin - A Python CLI tool",
+        "version": "0.1.0"
+    },
+    "plugins": [
+        {
+            "name": "paste-image-to-file-tool",
+            "source": "./plugins/paste-image-to-file-tool",
+            "description": "A Python CLI tool"
+        }
+    ]
+}
